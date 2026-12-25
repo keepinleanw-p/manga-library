@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { Manga } from "../../shared/types.ts";
 import { Book } from "./book/Book.ts";
@@ -10,28 +10,29 @@ import { coverUrl } from "./Shelf.tsx";
 
 const MAX_ZOOM = 4;
 
-/** `closed`: el tomo ya se cerró y la portada plana toma su lugar para volver al estante. */
-type Phase = "entering" | "reading" | "leaving" | "closed";
+type Phase = "entering" | "reading" | "leaving";
 
 interface Props {
   manga: Manga;
   /** tomo siguiente de la serie, si hay */
   next?: Manga;
+  /** hay algo para mostrar: se pueden abrir las puertas */
+  onReady(): void;
   onClose(): void;
   onNext(): void;
 }
 
-export function Reader({ manga, next, onClose, onNext }: Props) {
+export function Reader({ manga, next, onReady, onClose, onNext }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const book = useRef<Book>(null);
   const reducedMotion = useReducedMotion() ?? false;
   const [phase, setPhase] = useState<Phase>("entering");
-  const [rect, setRect] = useState<ReturnType<Book["closedRect"]>>();
   const [pages, setPages] = useState([Math.max(1, manga.lastPage)]);
   const [zoom, setZoom] = useState(1);
   const [scrub, setScrub] = useState<number | null>(null);
   const [typing, setTyping] = useState(false);
   const section = useRef<HTMLElement>(null);
+  const leaving = useRef(false); // para la carga, que puede terminar cuando ya se está saliendo
   const [error, setError] = useState("");
   const [doc, setDoc] = useState<Pages | null>(null);
   const [flat, setFlat] = useState(() => localStorage.getItem("view") === "flat");
@@ -61,7 +62,7 @@ export function Reader({ manga, next, onClose, onNext }: Props) {
     void (async () => {
       try {
         await cover.decode();
-        if (!live) return;
+        if (!live || leaving.current) return;
         try {
           book.current = new Book({
             canvas: canvas.current!,
@@ -77,14 +78,18 @@ export function Reader({ manga, next, onClose, onNext }: Props) {
           setError(t.noGraphics);
           return;
         }
-        setRect(book.current.closedRect());
         if (flat) showFlat(manga.lastPage);
         else showBook();
+        setPhase("reading");
+        onReady();
+        void book.current.open();
         doc = await openPages(manga);
         if (live) setDoc(doc);
         else doc.close();
       } catch (cause) {
         if (live) setError(t.fileError(manga.title, explain(cause)));
+      } finally {
+        if (live && !leaving.current) onReady(); // también con un error, para que se lea
       }
     })();
 
@@ -103,23 +108,13 @@ export function Reader({ manga, next, onClose, onNext }: Props) {
     if (doc && !flat) book.current?.setDocument(doc);
   }, [doc, flat]);
 
-  const landed = useCallback(() => {
-    if (phase !== "entering" || !book.current) return;
-    setPhase("reading");
-    void book.current.open();
-  }, [phase]);
-
-  const leave = useCallback(async (then: () => void) => {
-    if (phase === "leaving" || phase === "closed") return;
+  const leave = useCallback((then: () => void) => {
+    if (leaving.current) return;
+    leaving.current = true;
     setPhase("leaving");
-    if (book.current) {
-      if (!flat) await book.current.close();
-      setRect(book.current.closedRect());
-      setPhase("closed");
-      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-    }
+    if (!flat) void book.current?.close(); // se cierra mientras se cierran las puertas
     then();
-  }, [flat, phase]);
+  }, [flat]);
 
   const current = pages[0] ?? manga.pageCount;
   const forward = () => (flat ? showFlat(current + 1) : book.current?.next());
@@ -186,7 +181,6 @@ export function Reader({ manga, next, onClose, onNext }: Props) {
 
   return (
     <section ref={section} tabIndex={-1} className="reader" data-phase={phase} aria-label={t.reading(manga.title)}>
-      <motion.div className="reader__desk" initial={{ opacity: 0 }} animate={{ opacity: phase === "leaving" || phase === "closed" ? 0 : 1 }} transition={{ duration: 0.3 }} />
       <header className="reader__bar">
         <button className="button button--quiet" onClick={() => leave(onClose)} autoFocus>{t.back}</button>
         <h1>{manga.title}</h1>
@@ -204,17 +198,6 @@ export function Reader({ manga, next, onClose, onNext }: Props) {
       <div className="reader__stage" data-zoomed={zoom > 1 || undefined} data-flat={flat || undefined}>
         <canvas ref={canvas} role="img" aria-label={label} aria-hidden={flat} />
         {flat && doc && <FlatPage doc={doc} page={current} zoom={zoom} label={label} onZoomBy={zoomBy} onNext={forward} onPrevious={back} />}
-        {rect && (phase === "entering" || phase === "closed") && (
-          <motion.img
-            className="reader__cover"
-            layoutId={`cover-${manga.id}`}
-            src={coverUrl(manga.id)}
-            alt=""
-            style={rect}
-            transition={phase === "closed" ? { duration: 0 } : { duration: 0.42, ease: [0.32, 0.72, 0, 1] }}
-            onLayoutAnimationComplete={landed}
-          />
-        )}
         {error && <p className="reader__error" role="alert">{error}</p>}
       </div>
 

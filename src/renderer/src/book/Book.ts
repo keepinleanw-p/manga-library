@@ -93,7 +93,7 @@ export class Book {
     this.pool = Array.from({ length: POOL }, () => createPageMesh(this.width, PAGE_H, this.textures.blank));
     this.body.add(this.left.pivot, this.right.pivot, this.spine);
 
-    const desk = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ color: 0x1f2a44, opacity: 0.2 }));
+    const desk = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.ShadowMaterial({ color: 0x1b110a, opacity: 0.42 }));
     desk.rotation.x = -Math.PI / 2;
     desk.receiveShadow = true;
     this.scene.add(desk, this.body, ...this.createLights());
@@ -258,15 +258,6 @@ export class Book {
 
   setDocument(doc: Pages) {
     this.textures.setDocument(doc);
-  }
-
-  /** Rectángulo que ocupa el tomo cerrado, en píxeles del canvas. */
-  closedRect() {
-    const { clientWidth, clientHeight } = this.options.canvas;
-    // la cámara apunta a la altura de la tapa, así que ahí la escala es exacta
-    const height = (PAGE_H + 0.03) / this.worldPerPixel;
-    const width = (this.width + 0.015) / this.worldPerPixel;
-    return { left: (clientWidth - width) / 2, top: (clientHeight - height) / 2, width, height };
   }
 
   open() {

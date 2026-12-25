@@ -127,7 +127,7 @@ async function start(): Promise<void> {
     minHeight: 520,
     show: false,
     autoHideMenuBar: true,
-    backgroundColor: "#F6F8F7",
+    backgroundColor: "#2A1A10",
     webPreferences: { preload: join(__dirname, "../preload/index.js"), sandbox: true, contextIsolation: true },
   });
   window.once("ready-to-show", () => window.show());

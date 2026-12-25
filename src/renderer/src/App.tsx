@@ -1,7 +1,9 @@
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Manga, MangaPatch } from "../../shared/types.ts";
 import { AddDialog } from "./AddDialog.tsx";
+import { Dojo } from "./dojo/Dojo.tsx";
+import { Doors, SHUT_MS } from "./dojo/Doors.tsx";
 import { EditDialog } from "./EditDialog.tsx";
 import { explain, importManga } from "./importManga.ts";
 import { setLang, t } from "./lang.ts";
@@ -18,6 +20,9 @@ export function App() {
   const [, redraw] = useState({});
   const [errors, setErrors] = useState<string[]>([]);
   const [reading, setReading] = useState<Manga | null>(null);
+  const [shut, setShut] = useState(true);
+  const [intro, setIntro] = useState(true);
+  const reducedMotion = useReducedMotion() ?? false;
   const [dropping, setDropping] = useState(false);
   const [chosenView, setView] = useState<View>("all");
   const [editing, setEditing] = useState<{ targets: Manga[]; whole: boolean } | null>(null);
@@ -102,39 +107,49 @@ export function App() {
     return () => events.abort();
   }, [ask, reading]);
 
-  const closeReader = useCallback(async () => {
+  /** Cierra las puertas y cambia de lugar detrás de ellas; quien llega las vuelve a abrir. */
+  const behindDoors = useCallback(async (change: () => void) => {
+    setIntro(false);
+    setShut(true);
+    if (!reducedMotion) await new Promise((resolve) => setTimeout(resolve, SHUT_MS + 40));
+    change();
+  }, [reducedMotion]);
+  const openDoors = useCallback(() => setShut(false), []);
+
+  const closeReader = useCallback(() => behindDoors(async () => {
     const id = reading?.id;
-    await refresh();
+    await refresh().catch(console.error); // con la lista vieja igual se puede volver
     setReading(null);
+    setShut(false);
     requestAnimationFrame(() => document.getElementById(`manga-${id}`)?.focus({ preventScroll: true }));
-  }, [reading, refresh]);
+  }), [behindDoors, reading, refresh]);
 
   const next = mangas && reading && nextTome(mangas, reading);
-  const openNext = useCallback(async () => {
+  const openNext = useCallback(() => behindDoors(async () => {
     if (!next) return;
-    await refresh();
-    // la portada sale del estante: el tomo tiene que estar a la vista antes de abrirse
+    await refresh().catch(console.error);
+    // al volver, el tomo tiene que estar a la vista
     setView((current) => (inView(current, next) ? current : { series: next.series }));
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     // uno ya terminado se relee desde la tapa
     setReading(next.lastPage >= next.pageCount ? { ...next, lastPage: 0 } : next);
-  }, [next, refresh]);
+  }), [behindDoors, next, refresh]);
 
-  if (!mangas) return null;
+  if (!mangas) return <Doors shut intro />;
 
   return (
     <>
+      <Dojo paused={reading !== null} onReady={openDoors} />
       <Shelf
         mangas={mangas}
         view={view}
         pending={pending}
         errors={errors}
-        readingId={reading?.id}
+        inert={shut || reading !== null}
         onDismissErrors={() => setErrors([])}
         onPick={async () => ask(await window.library.pick(localStorage.getItem("folder")))}
         onMenu={() => menu.current?.showModal()}
         onView={setView}
-        onOpen={setReading}
+        onOpen={(manga) => behindDoors(() => setReading(manga))}
         onUpdate={(id, patch) => update([id], patch)}
         onEdit={(targets, whole) => setEditing({ targets, whole })}
         onRemove={async (id) => {
@@ -165,7 +180,7 @@ export function App() {
           onClose={() => setEditing(null)}
         />
       )}
-      {reading && <Reader key={reading.id} manga={reading} next={next ?? undefined} onClose={closeReader} onNext={openNext} />}
+      {reading && <Reader key={reading.id} manga={reading} next={next ?? undefined} onReady={openDoors} onClose={closeReader} onNext={openNext} />}
       <AnimatePresence>
         {dropping && (
           <motion.div className="drop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }}>
@@ -173,6 +188,7 @@ export function App() {
           </motion.div>
         )}
       </AnimatePresence>
+      <Doors shut={shut} intro={intro} />
     </>
   );
 }
