@@ -26,7 +26,7 @@ for (const [name, make] of [["zip", zip], ["rar", rar]] as const) {
   test(`${name}: saca solo las imágenes, en orden de lectura`, async () => {
     const path = join(base, "Vagabond 03.cbr"); // la extensión no decide el formato
     await writeFile(path, make(files));
-    const draft = await library.begin(path);
+    const draft = await library.begin(path, "Vagabond");
     assert.deepEqual({ ...draft, id: "" }, { id: "", title: "Vagabond 03", series: "Vagabond", images: 3 });
     const pages = join(library.dir(draft.id), "pages");
     assert.deepEqual((await readdir(pages)).sort(), ["1", "2", "3"]);

@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { join, normalize, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { app, BrowserWindow, dialog, ipcMain, Menu, net, protocol, shell } from "electron";
@@ -71,15 +72,17 @@ async function start(): Promise<void> {
     buildMenu();
   });
   ipcMain.handle("list", () => library.list());
-  ipcMain.handle("pick", async () => {
+  ipcMain.handle("pick", async (_event, folder: string | null) => {
     const result = await dialog.showOpenDialog(window, {
       title: t.addTitle,
       buttonLabel: t.add,
+      defaultPath: folder && existsSync(folder) ? folder : app.getPath("downloads"),
       properties: ["openFile", "multiSelections"],
       filters: [{ name: "PDF, CBR, CBZ", extensions: ["pdf", "cbr", "cbz", "rar", "zip"] }],
     });
     return result.filePaths;
   });
+  ipcMain.handle("guess", (_event, path: string, fallback: string) => library.guess(path, fallback));
   ipcMain.handle("begin", async (_event, path: string, series: string) => {
     const draft = await library.begin(path, series);
     drafts.set(draft.id, draft);

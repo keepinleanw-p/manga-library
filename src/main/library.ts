@@ -89,7 +89,18 @@ export class Library {
     }
   }
 
-  async begin(path: string, fallbackSeries = ""): Promise<MangaDraft> {
+  /** "vagabond" va con "Vagabond" si ya está en la biblioteca. */
+  private async known(series: string): Promise<string> {
+    const same = (await this.list()).find((manga) => manga.series.toLowerCase() === series.toLowerCase());
+    return same?.series ?? series;
+  }
+
+  /** La serie que sugiere el archivo; `fallback` si su nombre no dice ninguna. */
+  guess(path: string, fallback = ""): Promise<string> {
+    return this.known(seriesFrom(titleFrom(path)) || fallback || seriesFromFolder(path));
+  }
+
+  async begin(path: string, series = ""): Promise<MangaDraft> {
     const kind = await kindOf(path);
     const id = randomUUID();
     await mkdir(this.dir(id), { recursive: true });
@@ -101,11 +112,7 @@ export class Library {
       await rm(this.dir(id), { recursive: true, force: true });
       throw error;
     }
-    const title = titleFrom(path);
-    const series = seriesFrom(title) || fallbackSeries || seriesFromFolder(path);
-    // "vagabond 02" va con "Vagabond 01"
-    const known = (await this.list()).find((manga) => manga.series.toLowerCase() === series.toLowerCase());
-    return { id, title, series: known?.series ?? series, ...(images && { images }) };
+    return { id, title: titleFrom(path), series: await this.known(series.trim()), ...(images && { images }) };
   }
 
   async finish(draft: MangaDraft, info: MangaInfo, cover: Uint8Array): Promise<Manga> {

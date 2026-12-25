@@ -1,6 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Manga, MangaPatch } from "../../shared/types.ts";
+import { AddDialog } from "./AddDialog.tsx";
 import { EditDialog } from "./EditDialog.tsx";
 import { explain, importManga } from "./importManga.ts";
 import { setLang, t } from "./lang.ts";
@@ -20,6 +21,7 @@ export function App() {
   const [dropping, setDropping] = useState(false);
   const [chosenView, setView] = useState<View>("all");
   const [editing, setEditing] = useState<{ targets: Manga[]; whole: boolean } | null>(null);
+  const [adding, setAdding] = useState<{ paths: string[]; series: string } | null>(null);
   const menu = useRef<HTMLDialogElement>(null);
   const queue = useRef(Promise.resolve());
 
@@ -33,9 +35,19 @@ export function App() {
     void refresh();
   }, [refresh]);
 
-  const add = useCallback(
-    (paths: string[]) => {
+  const ask = useCallback(
+    async (paths: string[]) => {
       if (!paths.length) return;
+      const series = await window.library.guess(paths[0], viewSeries);
+      setAdding((current) => (current ? { ...current, paths: [...current.paths, ...paths] } : { paths, series }));
+    },
+    [viewSeries],
+  );
+
+  const add = useCallback(
+    (paths: string[], series: string) => {
+      const last = paths.at(-1)!;
+      localStorage.setItem("folder", last.slice(0, -fileName(last).length));
       setErrors([]);
       if (view === "favorites") setView("all"); // si no, lo agregado no se vería
       const items = paths.map((path) => ({ key: crypto.randomUUID(), name: fileName(path), done: 0, path }));
@@ -44,7 +56,7 @@ export function App() {
         // de a uno: varios escaneos pesados a la vez agotarían la memoria
         queue.current = queue.current.then(async () => {
           try {
-            const manga = await importManga(path, viewSeries, (done) =>
+            const manga = await importManga(path, series, (done) =>
               setPending((current) => current.map((item) => (item.key === key ? { ...item, done } : item))),
             );
             await refresh();
@@ -85,10 +97,10 @@ export function App() {
       event.preventDefault();
       setDropping(false);
       if (reading) return;
-      add([...(event.dataTransfer?.files ?? [])].map((file) => window.library.pathOf(file)).filter(Boolean));
+      void ask([...(event.dataTransfer?.files ?? [])].map((file) => window.library.pathOf(file)).filter(Boolean));
     }, { signal });
     return () => events.abort();
-  }, [add, reading]);
+  }, [ask, reading]);
 
   const closeReader = useCallback(async () => {
     const id = reading?.id;
@@ -119,8 +131,9 @@ export function App() {
         errors={errors}
         readingId={reading?.id}
         onDismissErrors={() => setErrors([])}
-        onPick={async () => add(await window.library.pick())}
+        onPick={async () => ask(await window.library.pick(localStorage.getItem("folder")))}
         onMenu={() => menu.current?.showModal()}
+        onView={setView}
         onOpen={setReading}
         onUpdate={(id, patch) => update([id], patch)}
         onEdit={(targets, whole) => setEditing({ targets, whole })}
@@ -132,6 +145,15 @@ export function App() {
         setLang(lang);
         redraw({});
       }} />
+      {adding && (
+        <AddDialog
+          files={adding.paths.map(fileName)}
+          guess={adding.series}
+          known={seriesOf(mangas)}
+          onAdd={(series) => add(adding.paths, series)}
+          onClose={() => setAdding(null)}
+        />
+      )}
       {editing && (
         <EditDialog
           {...editing}

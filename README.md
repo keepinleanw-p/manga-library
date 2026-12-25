@@ -14,7 +14,7 @@ A Windows app to read the manga you already have on your computer. Each file bec
 - Opens **PDF, CBR and CBZ** files.
 - **3D book** with pages you can drag, or a **flat view** with one page at a time.
 - Recognizes double-page spreads and keeps them together.
-- Groups volumes by **series**, taken from the file name.
+- Groups volumes by **manga**: pick one when you add them, or create a new one. Then filter the shelf.
 - Remembers your page, and lets you continue reading or go on to the next volume.
 - Favorites and read marks.
 - **English and Spanish.** Change it at the bottom of the menu. The app starts in Spanish.
@@ -36,6 +36,7 @@ It needs Windows 10 or later, 64-bit, and graphics acceleration.
 |---|---|
 | Next page | Click the left page, drag it to the right, `←` or space |
 | Previous page | Click the right page, drag it to the left, or `→` |
+| Go to a page | Click “Page 1 of 188”, type the number and press `Enter` |
 | Zoom | Mouse wheel, `+`, `-`, `0` |
 | Cover / end | `Home` / `End` |
 | Full screen | `F11` |

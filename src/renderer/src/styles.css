@@ -42,6 +42,8 @@ h1, h2 { letter-spacing: -0.02em; text-wrap: balance; }
   .button--quiet:hover:not(:disabled) { background: rgb(31 42 68 / 0.08); }
 }
 
+.field, .edit input { min-width: 0; height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 2px solid var(--shelf-under); border-radius: 6px; }
+
 .icon { display: grid; place-items: center; flex: none; width: 44px; height: 44px; padding: 0; border-radius: 6px; transition: background-color 140ms ease; }
 .icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 @media (hover: hover) {
@@ -50,10 +52,10 @@ h1, h2 { letter-spacing: -0.02em; text-wrap: balance; }
 
 /* --- biblioteca --- */
 .library { --side: clamp(24px, 4vw, 64px); display: flex; flex-direction: column; height: 100dvh; overflow-y: auto; scrollbar-gutter: stable; scrollbar-color: var(--shelf-under) transparent; }
-.library__head { display: flex; align-items: center; gap: 16px; padding: 36px var(--side) 28px; }
+.library__head { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; padding: 36px var(--side) 28px; }
 .library__head h1 { min-width: 0; font-size: 34px; line-height: 1.2; overflow-wrap: anywhere; }
 .library__head p { color: var(--ink-soft); white-space: nowrap; }
-.library__head .button:last-child { margin-left: auto; }
+.library__head select { margin-left: auto; max-width: 260px; text-overflow: ellipsis; }
 .library__head .icon { margin-left: -10px; }
 
 .errors {
@@ -179,11 +181,11 @@ dialog::backdrop { background: rgb(31 42 68 / 0.4); }
 .edit form { display: grid; gap: 20px; padding: 24px; }
 .edit h2 { font-size: 20px; line-height: 1.3; overflow-wrap: anywhere; }
 .edit label { display: grid; gap: 8px; font-size: 14px; }
-.edit input { min-width: 0; height: 44px; padding: 0 12px; font: inherit; font-size: 16px; color: inherit; background: #fff; border: 2px solid var(--shelf-under); border-radius: 6px; }
+.edit__files { max-height: 112px; overflow-y: auto; display: grid; gap: 4px; font-size: 14px; color: var(--ink-soft); overflow-wrap: anywhere; }
 .edit__actions { display: flex; justify-content: end; gap: 8px; }
 
 /* --- lector --- */
-.reader { position: fixed; inset: 0; z-index: 2; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.reader { outline: none; position: fixed; inset: 0; z-index: 2; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
 .reader__desk { position: absolute; inset: 0; background: #e6efeb; }
 .reader__bar, .reader__foot { position: relative; display: flex; align-items: center; gap: 12px; padding: 8px 16px; transition: opacity 200ms ease; }
 .reader:is([data-phase="leaving"], [data-phase="closed"]) :is(.reader__bar, .reader__foot) { opacity: 0; }
@@ -208,7 +210,9 @@ dialog::backdrop { background: rgb(31 42 68 / 0.4); }
 .reader__error { position: absolute; inset: auto 0 16px; margin-inline: auto; width: fit-content; max-width: 60ch; padding: 12px 18px; border-radius: 6px; background: #fde9ee; }
 
 .reader__foot { padding-block: 6px 12px; }
-.reader__foot p { min-width: 190px; text-align: right; font-variant-numeric: tabular-nums; }
+.reader__foot :is(p, .jump) { min-width: 190px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.reader__foot p .button:disabled { opacity: 1; }
+.jump input { width: 76px; margin-right: 6px; text-align: right; }
 /* Un tubo que se llena de derecha a izquierda, como se lee. El input va encima, transparente. */
 .tube {
   position: relative; flex: 1; min-width: 0; height: 18px; border-radius: 9px; overflow: clip;

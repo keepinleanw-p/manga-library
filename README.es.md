@@ -14,7 +14,7 @@ Una app de Windows para leer los mangas que ya tenés en tu computadora. Cada ar
 - Abre archivos **PDF, CBR y CBZ**.
 - **Libro 3D** con hojas que se arrastran, o **vista plana** de una página por vez.
 - Reconoce las páginas dobles y las mantiene juntas.
-- Agrupa los tomos por **serie**, según el nombre del archivo.
+- Agrupa los tomos por **manga**: al agregarlos elegís cuál, o creás uno nuevo. Después podés filtrar el estante.
 - Recuerda tu página, y te deja seguir leyendo o pasar al tomo siguiente.
 - Favoritos y tomos leídos.
 - **Español e inglés.** Se cambia al final del menú. La app arranca en español.
@@ -36,6 +36,7 @@ Necesita Windows 10 o posterior, de 64 bits, y aceleración gráfica.
 |---|---|
 | Avanzar | Clic en la página izquierda, arrastrarla a la derecha, `←` o espacio |
 | Retroceder | Clic en la página derecha, arrastrarla a la izquierda o `→` |
+| Ir a una página | Clic en “Página 1 de 188”, escribir el número y `Enter` |
 | Zoom | Rueda, `+`, `-`, `0` |
 | Tapa / final | `Inicio` / `Fin` |
 | Pantalla completa | `F11` |

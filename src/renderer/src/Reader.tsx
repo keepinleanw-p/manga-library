@@ -30,6 +30,8 @@ export function Reader({ manga, next, onClose, onNext }: Props) {
   const [pages, setPages] = useState([Math.max(1, manga.lastPage)]);
   const [zoom, setZoom] = useState(1);
   const [scrub, setScrub] = useState<number | null>(null);
+  const [typing, setTyping] = useState(false);
+  const section = useRef<HTMLElement>(null);
   const [error, setError] = useState("");
   const [doc, setDoc] = useState<Pages | null>(null);
   const [flat, setFlat] = useState(() => localStorage.getItem("view") === "flat");
@@ -170,12 +172,20 @@ export function Reader({ manga, next, onClose, onNext }: Props) {
     if (scrub !== null) goToPage(scrub);
     setScrub(null);
   };
+  const stopTyping = () => {
+    setTyping(false);
+    section.current?.focus(); // en el botón, la barra espaciadora no pasaría de página
+  };
+  const jump = (text: string) => {
+    if (/^\d+$/.test(text)) goToPage(Math.min(Math.max(1, Number(text)), manga.pageCount));
+    stopTyping();
+  };
   // sin páginas a la vista = contratapa
   const atEnd = phase === "reading" && (pages.at(-1) ?? manga.pageCount) >= manga.pageCount;
   const label = scrub !== null || pages.length < 2 ? t.page(page) : t.pages(pages[0], pages[1]);
 
   return (
-    <section className="reader" data-phase={phase} aria-label={t.reading(manga.title)}>
+    <section ref={section} tabIndex={-1} className="reader" data-phase={phase} aria-label={t.reading(manga.title)}>
       <motion.div className="reader__desk" initial={{ opacity: 0 }} animate={{ opacity: phase === "leaving" || phase === "closed" ? 0 : 1 }} transition={{ duration: 0.3 }} />
       <header className="reader__bar">
         <button className="button button--quiet" onClick={() => leave(onClose)} autoFocus>{t.back}</button>
@@ -227,7 +237,34 @@ export function Reader({ manga, next, onClose, onNext }: Props) {
           />
         </div>
         <button className="button button--quiet" onClick={back}>{t.previous}</button>
-        <p aria-live="polite">{t.of(label, manga.pageCount)}</p>
+        {typing ? (
+          <form className="jump" onSubmit={(event) => {
+            event.preventDefault();
+            jump(String(new FormData(event.currentTarget).get("page")).trim());
+          }}>
+            <input
+              name="page"
+              className="field"
+              inputMode="numeric"
+              defaultValue={current}
+              aria-label={t.goToPage}
+              autoComplete="off"
+              autoFocus
+              onFocus={(event) => event.target.select()}
+              onBlur={() => setTyping(false)}
+              onKeyDown={(event) => {
+                if (event.key !== "Escape") return;
+                event.stopPropagation(); // si no, Escape cierra el tomo
+                stopTyping();
+              }}
+            />
+            {t.of("", manga.pageCount)}
+          </form>
+        ) : (
+          <p aria-live="polite">
+            <button className="button button--quiet" title={t.goToPage} disabled={phase !== "reading"} onClick={() => setTyping(true)}>{t.of(label, manga.pageCount)}</button>
+          </p>
+        )}
         {next && atEnd && (
           <button className="button" onClick={() => leave(onNext)} title={next.title} aria-label={t.readNext(next.title)}>{t.nextTome}</button>
         )}

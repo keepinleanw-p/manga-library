@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { Manga, MangaPatch } from "../../shared/types.ts";
 import { t } from "./lang.ts";
-import { inView, seriesName, type View } from "./Menu.tsx";
+import { inView, seriesName, seriesOf, viewFrom, viewKey, type View } from "./Menu.tsx";
 import { byTitle, unfinished } from "./tomes.ts";
 
 export interface Pending {
@@ -20,6 +20,7 @@ interface Props {
   onDismissErrors(): void;
   onPick(): void;
   onMenu(): void;
+  onView(view: View): void;
   onOpen(manga: Manga): void;
   onUpdate(id: string, patch: MangaPatch): void;
   /** `whole`: la serie entera, no un tomo */
@@ -35,7 +36,7 @@ function progressText({ lastPage, pageCount, read }: Manga) {
   return t.pageOf(lastPage, pageCount);
 }
 
-export function Shelf({ mangas, view, pending, errors, readingId, onDismissErrors, onPick, onMenu, onOpen, onUpdate, onEdit, onRemove }: Props) {
+export function Shelf({ mangas, view, pending, errors, readingId, onDismissErrors, onPick, onMenu, onView, onOpen, onUpdate, onEdit, onRemove }: Props) {
   const empty = !mangas.length && !pending.length;
   const series = typeof view === "object" ? view.series : undefined;
   const shown = mangas.filter((manga) => inView(view, manga));
@@ -55,6 +56,11 @@ export function Shelf({ mangas, view, pending, errors, readingId, onDismissError
             {series !== undefined && (
               <button className="button button--quiet" onClick={() => onEdit(shown, true)}>{series ? t.rename : t.setSeries}</button>
             )}
+            <select className="field" aria-label={t.filter} value={viewKey(view)} onChange={(event) => onView(viewFrom(event.target.value))}>
+              <option value="all">{t.allMangas}</option>
+              <option value="favorites">{t.favorites}</option>
+              {seriesOf(mangas).map((name) => <option key={name} value={viewKey({ series: name })}>{seriesName(name)}</option>)}
+            </select>
             <button className="button" onClick={onPick}>{t.addTitle}</button>
           </>
         )}
@@ -78,7 +84,7 @@ export function Shelf({ mangas, view, pending, errors, readingId, onDismissError
         </button>
       )}
 
-      <ul key={series === undefined ? String(view) : `serie:${series}`} className="shelves" data-empty={empty || undefined}>
+      <ul key={viewKey(view)} className="shelves" data-empty={empty || undefined}>
         <AnimatePresence initial={false}>
           {pending.map(({ key, name, done }) => (
             <li key={key} className="tome">

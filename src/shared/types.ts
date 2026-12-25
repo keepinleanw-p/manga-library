@@ -33,9 +33,11 @@ export interface LibraryApi {
   /** idioma de las ventanas del sistema */
   setLang(lang: Lang): Promise<void>;
   list(): Promise<Manga[]>;
-  pick(): Promise<string[]>;
+  /** abre en `folder`, o en Descargas si es null o ya no existe */
+  pick(folder: string | null): Promise<string[]>;
   pathOf(file: File): string;
-  /** `series`: la que se usa si el nombre del archivo no dice ninguna */
+  /** la serie que sugiere el archivo; `fallback` si su nombre no dice ninguna */
+  guess(path: string, fallback: string): Promise<string>;
   begin(path: string, series: string): Promise<MangaDraft>;
   finish(id: string, info: MangaInfo, cover: Uint8Array): Promise<Manga>;
   discard(id: string): Promise<void>;

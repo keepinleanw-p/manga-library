@@ -4,8 +4,9 @@ import type { LibraryApi } from "../shared/types.ts";
 const api: LibraryApi = {
   setLang: (lang) => ipcRenderer.invoke("setLang", lang),
   list: () => ipcRenderer.invoke("list"),
-  pick: () => ipcRenderer.invoke("pick"),
+  pick: (folder) => ipcRenderer.invoke("pick", folder),
   pathOf: (file) => webUtils.getPathForFile(file),
+  guess: (path, fallback) => ipcRenderer.invoke("guess", path, fallback),
   begin: (path, series) => ipcRenderer.invoke("begin", path, series),
   finish: (id, info, cover) => ipcRenderer.invoke("finish", id, info, cover),
   discard: (id) => ipcRenderer.invoke("discard", id),

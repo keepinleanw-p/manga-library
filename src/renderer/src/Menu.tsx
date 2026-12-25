@@ -8,6 +8,10 @@ export type View = "all" | "favorites" | { series: string };
 export const inView = (view: View, manga: Manga) =>
   view === "all" || (view === "favorites" ? manga.favorite : manga.series === view.series);
 
+/** Como texto, para `key` y `<option>`. */
+export const viewKey = (view: View) => (typeof view === "object" ? `serie:${view.series}` : view);
+export const viewFrom = (key: string): View => (key.startsWith("serie:") ? { series: key.slice(6) } : (key as "all" | "favorites"));
+
 export const seriesName = (series: string) => series || t.noSeries;
 
 /** Alfabético, con "Sin serie" al final. */

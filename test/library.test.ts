@@ -80,16 +80,22 @@ test("saca la serie del nombre del tomo", () => {
   for (const [title, series] of Object.entries(cases)) assert.equal(seriesFrom(title), series, title);
 });
 
-test("sin serie en el nombre usa la elegida, después la carpeta", async () => {
+test("sugiere la serie del nombre, después la abierta, después la carpeta", async () => {
   const folder = join(base, "Vagabond");
   await mkdir(folder);
   await writeFile(join(folder, "Tomo 01.pdf"), "%PDF-1.7");
   await writeFile(join(folder, "boruto 02.pdf"), "%PDF-1.7");
-  assert.equal((await library.begin(join(folder, "Tomo 01.pdf"))).series, "Vagabond");
-  const chosen = await library.begin(join(folder, "Tomo 01.pdf"), "Boruto");
-  assert.equal(chosen.series, "Boruto");
-  await library.finish(chosen, info, new Uint8Array([1]));
-  assert.equal((await library.begin(join(folder, "boruto 02.pdf"), "Vagabond")).series, "Boruto");
+  assert.equal(await library.guess(join(folder, "Tomo 01.pdf")), "Vagabond");
+  assert.equal(await library.guess(join(folder, "Tomo 01.pdf"), "Boruto"), "Boruto");
+  await library.finish(await library.begin(pdf, "Boruto"), info, new Uint8Array([1]));
+  assert.equal(await library.guess(join(folder, "boruto 02.pdf"), "Vagabond"), "Boruto");
+});
+
+test("la serie elegida al agregar gana, sin duplicar por mayúsculas", async () => {
+  const draft = await library.begin(pdf, " Vagabond ");
+  assert.equal(draft.series, "Vagabond");
+  await library.finish(draft, info, new Uint8Array([1]));
+  assert.equal((await library.begin(pdf, "vagabond")).series, "Vagabond");
 });
 
 test("favorito, leído y serie se guardan sin pisar el avance", async () => {
