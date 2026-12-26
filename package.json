@@ -5,7 +5,7 @@
   "private": true,
   "description": "Read your PDF, CBR and CBZ manga as 3D volumes on a shelf",
   "main": "./out/main/index.js",
-  "author": "sippinglean",
+  "author": "keepinlean",
   "license": "MIT",
   "scripts": {
     "assets": "node scripts/copy-pdfjs.mjs",
