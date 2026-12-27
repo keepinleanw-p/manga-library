@@ -2,6 +2,7 @@ import type { ReactNode, RefObject } from "react";
 import type { Lang } from "../../shared/texts.ts";
 import type { Manga } from "../../shared/types.ts";
 import { lang, t } from "./lang.ts";
+import logo from "./logo.png";
 
 export type View = "all" | "favorites" | { series: string };
 
@@ -75,9 +76,13 @@ export function Menu({ ref, mangas, view, onView, onLang }: Props) {
   return (
     <dialog ref={ref} className="menu" aria-label={t.menu} onClick={(event) => event.target === event.currentTarget && event.currentTarget.close()}>
       <nav className="menu__body">
-        <button className="icon" onClick={() => ref.current?.close()} aria-label={t.closeMenu}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
-        </button>
+        <div className="menu__head">
+          <img src={logo} alt="" draggable={false} />
+          <p>Manga Library</p>
+          <button className="icon" onClick={() => ref.current?.close()} aria-label={t.closeMenu}>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" /></svg>
+          </button>
+        </div>
         <ul>
           {item("all", t.library)}
           {item("favorites", t.favorites)}

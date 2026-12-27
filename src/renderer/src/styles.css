@@ -32,7 +32,7 @@ body { height: 100dvh; overflow: hidden; }
 ul { list-style: none; padding: 0; }
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-h1, h2, .scroll strong { font-family: "Sitka Display", "Yu Gothic", "Meiryo", serif; font-weight: 700; text-wrap: balance; }
+h1, h2, .scroll strong, .menu__head p { font-family: "Sitka Display", "Yu Gothic", "Meiryo", serif; font-weight: 700; text-wrap: balance; }
 
 .button {
   min-height: 44px; padding: 0 18px; border-radius: 3px; font-weight: 700; white-space: nowrap;
@@ -119,9 +119,7 @@ h1, h2, .scroll strong { font-family: "Sitka Display", "Yu Gothic", "Meiryo", se
 /* --- biblioteca: la pared del fondo --- */
 .library { position: fixed; inset: 9%; z-index: 1; display: flex; flex-direction: column; box-shadow: 0 0 0 10px var(--beam), 0 0 40px 16px #0009; }
 .library__head { position: relative; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; min-height: 64px; padding: 8px 18px; color: var(--washi); background: var(--beam-wood); box-shadow: 0 8px 18px #0007; }
-.library__head h1 { display: flex; align-items: center; gap: 10px; font-size: 28px; line-height: 1.15; white-space: nowrap; }
-.library__head h1 img { height: 46px; }
-.library__head h2 { min-width: 0; padding-left: 14px; border-left: 2px solid var(--cedar); font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
+.library__head h1 { min-width: 0; font-size: 28px; line-height: 1.15; overflow-wrap: anywhere; }
 .library__head p { white-space: nowrap; opacity: 0.85; }
 .library__head select { margin-left: auto; max-width: 220px; text-overflow: ellipsis; }
 
@@ -224,6 +222,9 @@ dialog .button--quiet:hover:not(:disabled) { background: rgb(169 103 47 / 0.18);
 .menu[open] { transform: none; }
 @starting-style { .menu[open] { transform: translateX(-100%); } }
 .menu__body { min-height: 100%; padding: 12px; display: grid; align-content: start; gap: 8px; background: var(--washi); box-shadow: inset 4px 5px 10px #5a30108c; }
+.menu__head { display: flex; align-items: center; gap: 10px; }
+.menu__head img { height: 52px; }
+.menu__head p { flex: 1; font-size: 24px; line-height: 1.15; }
 .menu h2 { margin: 16px 12px 0; font-size: 20px; }
 /* las líneas entre filas son la rejilla de la puerta */
 .menu__item { display: flex; justify-content: space-between; align-items: center; gap: 12px; width: 100%; min-height: 54px; padding: 8px 12px; font-weight: 700; text-align: left; overflow-wrap: anywhere; border-bottom: 4px solid #8d552730; }
@@ -294,18 +295,9 @@ dialog .button--quiet:hover:not(:disabled) { background: rgb(169 103 47 / 0.18);
   .library__wall { grid-template-columns: 196px minmax(0, 1fr); }
   .library__head { column-gap: 8px; padding-inline: 10px; }
   .library__head h1 { font-size: 22px; }
-  .library__head h2 { padding-left: 8px; font-size: 18px; }
   .library__head select { max-width: 140px; }
   .library__head .button { padding-inline: 12px; }
   .reader__bar, .reader__foot { gap: 4px; padding-inline: 8px; }
-}
-
-@media (max-width: 780px) {
-  .library__head { column-gap: 6px; }
-  .library__head h1 { gap: 6px; font-size: 19px; }
-  .library__head h1 img { height: 38px; }
-  .library__head h2 { padding-left: 6px; font-size: 16px; }
-  .library__head select { max-width: 104px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

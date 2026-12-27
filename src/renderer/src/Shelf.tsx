@@ -1,7 +1,6 @@
 import { AnimatePresence, motion } from "motion/react";
 import type { Manga, MangaPatch } from "../../shared/types.ts";
 import { t } from "./lang.ts";
-import logo from "./logo.png";
 import { inView, seriesName, seriesOf, viewFrom, viewKey, type View } from "./Menu.tsx";
 import { byTitle, unfinished } from "./tomes.ts";
 
@@ -50,8 +49,7 @@ export function Shelf({ mangas, view, pending, errors, inert, onDismissErrors, o
         <button className="icon" onClick={onMenu} aria-label={t.openMenu} aria-haspopup="dialog">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
         </button>
-        <h1><img src={logo} alt="" draggable={false} />Manga Library</h1>
-        {view !== "all" && <h2>{series !== undefined ? seriesName(series) : t.favorites}</h2>}
+        <h1>{series !== undefined ? seriesName(series) : view === "favorites" ? t.favorites : t.library}</h1>
         {!empty && (
           <>
             <p hidden={!shown.length}>{t.tomes(shown.length)}</p>
