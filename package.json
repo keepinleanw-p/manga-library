@@ -1,7 +1,7 @@
 {
   "name": "manga-library",
   "productName": "Manga Library",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "private": true,
   "description": "Read your PDF, CBR and CBZ manga as 3D volumes on a shelf",
   "main": "./out/main/index.js",
